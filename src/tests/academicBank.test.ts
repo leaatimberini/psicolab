@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { MODULES } from '@/content/modules/modulesData';
+import { MODULE_CAPSULES } from '@/content/modules/capsulesData';
 import { ALL_CONCEPTS } from '@/content/concepts';
 import { STORIES } from '@/content/stories/storiesData';
 import { CASE_STUDIES } from '@/content/cases/casesData';
@@ -26,6 +27,9 @@ describe('Auditoría Académica del Banco y Contenidos', () => {
     for (const mod of MODULES) {
       const concepts = ALL_CONCEPTS.filter((c) => c.moduleId === mod.id);
       expect(concepts.length).toBeGreaterThanOrEqual(2);
+      const capsule = MODULE_CAPSULES[mod.id];
+      expect(capsule).toBeDefined();
+      expect(capsule.scenes).toHaveLength(4);
     }
   });
 

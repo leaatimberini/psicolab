@@ -21,6 +21,7 @@ import { getConceptsByModule } from '@/content/concepts';
 import { useProgress } from '@/features/progress/ProgressContext';
 import { MASTERY_META, SOURCE_BADGE_META } from '@/lib/utils';
 import { MecanicismoTable } from '@/components/learning/MecanicismoTable';
+import { ModuleVideoCapsule } from '@/components/learning/ModuleVideoCapsule';
 import type { ModuleId } from '@/types/academic';
 
 const LEVELS = [
@@ -137,6 +138,9 @@ export default function ModuleDetailPage() {
           </div>
         )}
       </section>
+
+      {/* Didactic Interactive Video Capsule (100% Free & Offline) */}
+      <ModuleVideoCapsule moduleId={mod.id} accentColor={mod.accentColor} />
 
       {/* Concept Selector Tabs */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Bloques conceptuales del módulo">
