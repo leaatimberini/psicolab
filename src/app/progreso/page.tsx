@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   Award,
   Download,
@@ -9,10 +10,13 @@ import {
   Sliders,
   AlertTriangle,
   CheckCircle2,
+  RefreshCw,
+  Info,
 } from 'lucide-react';
 import { useProgress } from '@/features/progress/ProgressContext';
 import { exportProgressJSON } from '@/features/progress/storage';
 import { ALL_CONCEPTS } from '@/content/concepts';
+import { ALL_MCQ_QUESTIONS, TRUE_FALSE_QUESTIONS } from '@/content/questions';
 import { formatDateAR, MASTERY_META } from '@/lib/utils';
 import type { FontScale, ThemeMode } from '@/types/learning';
 
@@ -32,6 +36,20 @@ export default function ProgresoPage() {
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
+  const mistakeEntries = useMemo(() => {
+    const questionTextMap = new Map<string, string>([
+      ...ALL_MCQ_QUESTIONS.map((q) => [q.id, q.prompt] as const),
+      ...TRUE_FALSE_QUESTIONS.map((q) => [q.id, q.statement] as const),
+    ]);
+    return Object.values(store.mistakes)
+      .sort((a, b) => Number(a.resolved) - Number(b.resolved) || b.wrongCount - a.wrongCount)
+      .map((m) => ({
+        ...m,
+        conceptTitle: ALL_CONCEPTS.find((c) => c.id === m.conceptId)?.title ?? m.conceptId,
+        questionText: questionTextMap.get(m.questionId),
+      }));
+  }, [store.mistakes]);
+
   const handleExport = () => {
     const json = exportProgressJSON(store);
     const blob = new Blob([json], { type: 'application/json' });
@@ -44,7 +62,8 @@ export default function ProgresoPage() {
   };
 
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
@@ -56,6 +75,7 @@ export default function ProgresoPage() {
       );
     };
     reader.readAsText(file);
+    inputEl.value = '';
   };
 
   return (
@@ -203,6 +223,64 @@ export default function ProgresoPage() {
         </div>
       </section>
 
+      {/* Preguntas a reforzar (from store.mistakes) */}
+      <section className="surface-card rounded-2xl p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-extrabold flex items-center gap-2">
+            <RefreshCw className="w-5 h-5 text-[#0D9488]" aria-hidden="true" />
+            Preguntas a reforzar ({mistakeEntries.length})
+          </h2>
+          <Link
+            href="/practicar"
+            className="text-xs font-bold text-[#7C3AED] dark:text-[#A78BFA] hover:underline"
+          >
+            Ir a practicar →
+          </Link>
+        </div>
+        {mistakeEntries.length === 0 ? (
+          <p className="text-xs text-[var(--fg-muted)]">
+            No tenés errores pendientes registrados. Cada vez que falles una pregunta en juegos o
+            simulacros aparecerá aquí con enlace directo a su concepto para reforzarlo.
+          </p>
+        ) : (
+          <div className="space-y-2.5">
+            {mistakeEntries.map((m) => (
+              <div
+                key={m.questionId}
+                className="rounded-xl border border-[var(--border-subtle)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        m.resolved
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
+                          : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
+                      }`}
+                    >
+                      {m.resolved ? 'Resuelto en práctica' : `A reforzar (${m.wrongCount} error/es)`}
+                    </span>
+                    <span className="font-bold text-[var(--fg-primary)]">{m.conceptTitle}</span>
+                  </div>
+                  {m.questionText && (
+                    <p className="text-[var(--fg-secondary)] line-clamp-2">{m.questionText}</p>
+                  )}
+                  <p className="text-[11px] text-[var(--fg-muted)]">
+                    Último registro: {formatDateAR(m.lastMissedAt)}
+                  </p>
+                </div>
+                <Link
+                  href={`/estudiar/${m.moduleId}?concepto=${m.conceptId}`}
+                  className="shrink-0 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-[#14213D] dark:bg-[#7C3AED] text-white font-bold min-h-9"
+                >
+                  Repasar concepto →
+                </Link>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Achievements & Exam History */}
       <div className="grid lg:grid-cols-2 gap-5">
         <section className="surface-card rounded-2xl p-5 space-y-3">
@@ -327,6 +405,30 @@ export default function ProgresoPage() {
           )}
         </div>
         {importStatus && <p className="text-xs font-bold">{importStatus}</p>}
+      </section>
+
+      {/* About & Credits */}
+      <section className="surface-card rounded-2xl p-5 space-y-2 text-xs">
+        <h2 className="text-base font-extrabold flex items-center gap-2">
+          <Info className="w-4 h-4 text-[#7C3AED]" aria-hidden="true" />
+          Acerca de PsicoLab II y Créditos
+        </h2>
+        <p className="text-[var(--fg-secondary)] leading-relaxed">
+          PsicoLab II es una herramienta independiente de apoyo al estudio (no oficial UAI) basada
+          en el corpus verificado del apunte de <em>Teorías y Sistemas Psicológicos II</em>.
+        </p>
+        <p className="font-semibold">
+          Creado por Leandro Emanuel (
+          <a
+            href="https://instagram.com/leaa.emanuel"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-[#7C3AED] dark:text-[#2DD4BF] hover:underline"
+          >
+            @leaa.emanuel
+          </a>{' '}
+          en Instagram).
+        </p>
       </section>
     </div>
   );

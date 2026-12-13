@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { FlaskConical, CheckCircle2, Info, RotateCcw } from 'lucide-react';
 import { useProgress } from '@/features/progress/ProgressContext';
 
@@ -81,6 +82,7 @@ const LABS: {
 
 export default function LaboratorioPage() {
   const { store, markLabCompleted } = useProgress();
+  const prefersReduced = useReducedMotion();
   const [activeLab, setActiveLab] = useState<LabId>('complejidad');
 
   // Lab 1: Complejidad (linked sliders with feedback)
@@ -200,6 +202,16 @@ export default function LaboratorioPage() {
           </button>
         </div>
 
+        {/* Active Lab Body */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeLab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="space-y-4"
+          >
         {/* LAB 1: COMPLEJIDAD */}
         {activeLab === 'complejidad' && (
           <div className="space-y-4">
@@ -207,6 +219,69 @@ export default function LaboratorioPage() {
               Mové cualquier nodo y observá cómo la red entera cambia por interacciones y
               retroacciones (no hay una sola causa lineal aislada):
             </p>
+            {/* Reactive Causal Web Diagram */}
+            <div className="rounded-2xl bg-[#0F172A] border border-[var(--border-subtle)] p-3 overflow-hidden">
+              <svg viewBox="0 0 600 200" className="w-full h-auto block" role="img" aria-label="Red causal interactiva de retroacciones">
+                <defs>
+                  <linearGradient id="lab1-link" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#38BDF8" />
+                    <stop offset="100%" stopColor="#2DD4BF" />
+                  </linearGradient>
+                </defs>
+                {/* Bidirectional feedback links */}
+                <motion.line
+                  x1="100" y1="50" x2="300" y2="100"
+                  stroke="#F59E0B"
+                  strokeWidth={Math.max(1.5, (11 - sleep) * 0.45)}
+                  strokeDasharray="6 4"
+                  animate={prefersReduced ? undefined : { strokeDashoffset: [0, -20] }}
+                  transition={{ duration: 1.8, repeat: Infinity, ease: 'linear' }}
+                />
+                <motion.line
+                  x1="100" y1="150" x2="300" y2="100"
+                  stroke="#F59E0B"
+                  strokeWidth={Math.max(1.5, (11 - socialSupport) * 0.4)}
+                  strokeDasharray="6 4"
+                  animate={prefersReduced ? undefined : { strokeDashoffset: [0, 20] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+                />
+                <motion.line
+                  x1="300" y1="100" x2="500" y2="100"
+                  stroke={anxiety >= 7 ? '#F87171' : '#2DD4BF'}
+                  strokeWidth={Math.max(2, anxiety * 0.45)}
+                  strokeDasharray="5 4"
+                  animate={prefersReduced ? undefined : { strokeDashoffset: [0, -18] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}
+                />
+                <line x1="100" y1="50" x2="500" y2="100" stroke="url(#lab1-link)" strokeOpacity={0.35 + sleep * 0.05} strokeWidth={1.5 + sleep * 0.25} />
+                <line x1="300" y1="36" x2="500" y2="100" stroke="#A78BFA" strokeOpacity={0.4 + technique * 0.05} strokeWidth={1.5 + technique * 0.3} />
+                <line x1="100" y1="150" x2="500" y2="100" stroke="#2DD4BF" strokeOpacity={0.35 + socialSupport * 0.05} strokeWidth={1.5 + socialSupport * 0.2} />
+
+                {/* Nodes */}
+                {[
+                  { cx: 100, cy: 50, r: 22 + sleep * 1.1, label: `Sueño ${sleep}`, color: '#38BDF8' },
+                  { cx: 300, cy: 36, r: 20 + technique * 1.1, label: `Técnica ${technique}`, color: '#A78BFA' },
+                  { cx: 100, cy: 150, r: 20 + socialSupport * 1.1, label: `Apoyo ${socialSupport}`, color: '#2DD4BF' },
+                  { cx: 300, cy: 100, r: 22 + anxiety * 1.2, label: `Ansiedad ${anxiety}`, color: '#F59E0B' },
+                  { cx: 500, cy: 100, r: 24 + recall * 1.3, label: `Logro ${recall}`, color: '#10B981' },
+                ].map((n) => (
+                  <g key={n.label}>
+                    <motion.circle
+                      cx={n.cx}
+                      cy={n.cy}
+                      animate={{ r: n.r }}
+                      transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+                      fill="#1E293B"
+                      stroke={n.color}
+                      strokeWidth="2.5"
+                    />
+                    <text x={n.cx} y={n.cy + 4} textAnchor="middle" fontSize="10" fontWeight="700" fill="#F8FAFC">
+                      {n.label}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+            </div>
             <div className="grid sm:grid-cols-3 gap-4">
               <label className="rounded-xl bg-[var(--bg-surface-muted)] p-3.5 space-y-2 text-xs font-bold">
                 <span>Horas de descanso ({sleep}/10)</span>
@@ -273,6 +348,77 @@ export default function LaboratorioPage() {
               Activá y combiná elementos heterogéneos para formar una organización educativa
               interdisciplinaria y observá qué cualidades emergen y qué constricciones aparecen:
             </p>
+            {/* Emergent Aura & Inward Constraints SVG */}
+            <div className="rounded-2xl bg-[#0F172A] border border-[var(--border-subtle)] p-3 overflow-hidden">
+              <svg viewBox="0 0 600 185" className="w-full h-auto block" role="img" aria-label="Diagrama del todo y las partes: cualidades emergentes y constricciones">
+                {/* Emergent aura */}
+                <motion.circle
+                  cx="300"
+                  cy="92"
+                  fill="#2DD4BF"
+                  fillOpacity={selectedParts.length >= 2 ? 0.16 : 0.04}
+                  stroke="#2DD4BF"
+                  strokeDasharray="6 4"
+                  strokeOpacity={selectedParts.length >= 2 ? 0.8 : 0.25}
+                  strokeWidth="2"
+                  animate={{ r: 34 + selectedParts.length * 12 }}
+                  transition={{ type: 'spring', stiffness: 180, damping: 18 }}
+                />
+                <circle cx="300" cy="92" r="32" fill="#1E293B" stroke="#A78BFA" strokeWidth="2.5" />
+                <text x="300" y="89" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#F8FAFC">
+                  SISTEMA
+                </text>
+                <text x="300" y="103" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#2DD4BF">
+                  {selectedParts.length >= 3 ? 'Emergencia alta' : selectedParts.length === 2 ? 'Emergencia inicial' : 'Sin todo'}
+                </text>
+
+                {[
+                  { id: 'psicologia', label: 'Psicología', x: 95, y: 46, color: '#38BDF8' },
+                  { id: 'pedagogia', label: 'Didáctica', x: 505, y: 46, color: '#A78BFA' },
+                  { id: 'sociologia', label: 'Cultura', x: 95, y: 140, color: '#F59E0B' },
+                  { id: 'epistemologia', label: 'Epistemología', x: 505, y: 140, color: '#34D399' },
+                ].map((pt) => {
+                  const active = selectedParts.includes(pt.id);
+                  return (
+                    <g key={pt.id}>
+                      {active && (
+                        <motion.line
+                          x1={pt.x}
+                          y1={pt.y}
+                          x2="300"
+                          y2="92"
+                          stroke={pt.color}
+                          strokeWidth="2.2"
+                          strokeDasharray="5 4"
+                          animate={prefersReduced ? undefined : { strokeDashoffset: [0, -18] }}
+                          transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
+                        />
+                      )}
+                      <rect
+                        x={pt.x - 56}
+                        y={pt.y - 18}
+                        width="112"
+                        height="36"
+                        rx="10"
+                        fill={active ? '#1E293B' : '#0F172A'}
+                        stroke={active ? pt.color : '#334155'}
+                        strokeWidth={active ? 2.5 : 1.5}
+                      />
+                      <text
+                        x={pt.x}
+                        y={pt.y + 4}
+                        textAnchor="middle"
+                        fontSize="11"
+                        fontWeight="700"
+                        fill={active ? '#F8FAFC' : '#64748B'}
+                      >
+                        {pt.label}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
             <div className="flex flex-wrap gap-2">
               {[
                 { id: 'psicologia', label: 'Psicología cognitiva' },
@@ -325,6 +471,65 @@ export default function LaboratorioPage() {
         {/* LAB 3: PROGRAMA VS ESTRATEGIA */}
         {activeLab === 'programa-estrategia' && (
           <div className="space-y-4">
+            {/* Rigid Straight Track vs Adaptive Detour SVG */}
+            <div className="rounded-2xl bg-[#0F172A] border border-[var(--border-subtle)] p-3 overflow-hidden">
+              <svg viewBox="0 0 600 160" className="w-full h-auto block" role="img" aria-label="Comparación visual entre ruta rígida de programa y desvío adaptativo de estrategia">
+                {/* Start & Goal */}
+                <circle cx="65" cy="85" r="22" fill="#1E293B" stroke="#38BDF8" strokeWidth="2.5" />
+                <text x="65" y="89" textAnchor="middle" fontSize="10" fontWeight="700" fill="#F8FAFC">Inicio</text>
+                <circle cx="535" cy="85" r="24" fill="#064E3B" stroke="#2DD4BF" strokeWidth="2.5" />
+                <text x="535" y="89" textAnchor="middle" fontSize="10" fontWeight="700" fill="#CCFBF1">Parcial</text>
+
+                {/* Straight line (Programa) */}
+                <line
+                  x1="87"
+                  y1="85"
+                  x2={disruption && mode3 === 'programa' ? 285 : 511}
+                  y2="85"
+                  stroke={mode3 === 'programa' ? '#F59E0B' : '#475569'}
+                  strokeWidth={mode3 === 'programa' ? 4 : 2}
+                  strokeDasharray={mode3 === 'programa' ? undefined : '4 4'}
+                />
+
+                {/* Adaptive detour curve (Estrategia) */}
+                <motion.path
+                  d="M 87 85 Q 300 18 511 85"
+                  fill="none"
+                  stroke={mode3 === 'estrategia' ? '#2DD4BF' : '#334155'}
+                  strokeWidth={mode3 === 'estrategia' ? 4 : 2}
+                  initial={prefersReduced ? false : { pathLength: 0.25 }}
+                  animate={{ pathLength: mode3 === 'estrategia' ? 1 : 0.4 }}
+                  transition={{ duration: 0.7, ease: 'easeOut' }}
+                />
+
+                {/* Disruption obstacle */}
+                {disruption && (
+                  <motion.g
+                    initial={prefersReduced ? false : { scale: 0.7, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    style={{ transformOrigin: '300px 85px' }}
+                  >
+                    <polygon points="300,58 326,108 274,108" fill="#EF4444" stroke="#FCA5A5" strokeWidth="2" />
+                    <text x="300" y="99" textAnchor="middle" fontSize="14" fontWeight="800" fill="#FFF">⚡</text>
+                    <text x="300" y="130" textAnchor="middle" fontSize="10" fontWeight="700" fill="#FCA5A5">
+                      Imprevisto en ruta fija
+                    </text>
+                  </motion.g>
+                )}
+
+                {/* Animated marker dot */}
+                <motion.circle
+                  r="7"
+                  fill={mode3 === 'programa' && disruption ? '#EF4444' : '#FDE68A'}
+                  animate={
+                    mode3 === 'programa'
+                      ? { cx: disruption ? 268 : 495, cy: 85 }
+                      : { cx: disruption ? [87, 300, 505] : 505, cy: disruption ? [85, 52, 85] : 85 }
+                  }
+                  transition={{ duration: 0.8, ease: 'easeInOut' }}
+                />
+              </svg>
+            </div>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -372,6 +577,75 @@ export default function LaboratorioPage() {
         {/* LAB 4: CONSTRUÍ TU CONOCIMIENTO */}
         {activeLab === 'construi-conocimiento' && (
           <div className="space-y-4">
+            {/* Schema Reorganization Nodes SVG */}
+            <div className="rounded-2xl bg-[#0F172A] border border-[var(--border-subtle)] p-3 overflow-hidden">
+              <svg viewBox="0 0 600 165" className="w-full h-auto block" role="img" aria-label="Reorganización dinámica de esquemas cognitivos">
+                {/* Base schema link */}
+                <line
+                  x1="150"
+                  y1="82"
+                  x2="300"
+                  y2="82"
+                  stroke={conflictChoice === 'dinamica' ? '#2DD4BF' : '#64748B'}
+                  strokeWidth="3"
+                />
+                {/* Dynamic vs Static link to new concept */}
+                <motion.line
+                  x1="300"
+                  y1="82"
+                  x2="455"
+                  y2="82"
+                  stroke={
+                    conflictChoice === 'dinamica'
+                      ? '#10B981'
+                      : conflictChoice === 'estatica'
+                      ? '#F59E0B'
+                      : '#475569'
+                  }
+                  strokeWidth={conflictChoice === 'dinamica' ? 4 : 2}
+                  strokeDasharray={conflictChoice === 'dinamica' ? undefined : '5 5'}
+                  animate={{ opacity: conflictChoice === 'ignorar' ? 0.25 : 1 }}
+                />
+                {conflictChoice === 'dinamica' && (
+                  <motion.path
+                    d="M 150 60 Q 300 18 455 60"
+                    fill="none"
+                    stroke="#A78BFA"
+                    strokeWidth="2.5"
+                    initial={prefersReduced ? false : { pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.6 }}
+                  />
+                )}
+
+                <rect x="65" y="56" width="130" height="52" rx="12" fill="#1E293B" stroke="#38BDF8" strokeWidth="2" />
+                <text x="130" y="86" textAnchor="middle" fontSize="11" fontWeight="700" fill="#F8FAFC">Esquema previo</text>
+
+                <rect
+                  x="245"
+                  y="56"
+                  width="110"
+                  height="52"
+                  rx="12"
+                  fill={conflictChoice === 'dinamica' ? '#064E3B' : '#1E293B'}
+                  stroke={conflictChoice === 'dinamica' ? '#2DD4BF' : '#F59E0B'}
+                  strokeWidth="2"
+                />
+                <text x="300" y="86" textAnchor="middle" fontSize="11" fontWeight="700" fill="#F8FAFC">
+                  {conflictChoice === 'dinamica' ? 'Reestructurado' : conflictChoice === 'estatica' ? 'Asimilado' : 'Conflicto'}
+                </text>
+
+                <motion.g
+                  animate={{
+                    x: conflictChoice === 'ignorar' ? 18 : 0,
+                    opacity: conflictChoice === 'ignorar' ? 0.45 : 1,
+                  }}
+                >
+                  <rect x="405" y="56" width="130" height="52" rx="12" fill="#1E293B" stroke="#A78BFA" strokeWidth="2" />
+                  <text x="470" y="86" textAnchor="middle" fontSize="11" fontWeight="700" fill="#F8FAFC">Nuevo saber</text>
+                </motion.g>
+              </svg>
+            </div>
             <div className="rounded-xl bg-[var(--bg-surface-muted)] p-4 text-sm space-y-2">
               <p className="text-xs font-bold uppercase text-[#7C3AED]">
                 Esquema previo {conflictStep + 1} de 2
@@ -437,6 +711,45 @@ export default function LaboratorioPage() {
               Entra un símbolo por la ranura. Usá la tabla de reglas sintácticas (solo por forma) y
               devolvé el símbolo correspondiente:
             </p>
+            {/* Animated Chinese Room Input -> Manual -> Output SVG */}
+            <div className="rounded-2xl bg-[#0F172A] border border-[var(--border-subtle)] p-3 overflow-hidden">
+              <svg viewBox="0 0 600 155" className="w-full h-auto block" role="img" aria-label="Flujo sintáctico en la Habitación China de Searle">
+                <rect x="175" y="16" width="250" height="124" rx="14" fill="#1E293B" stroke="#2DD4BF" strokeWidth="2" />
+                <text x="300" y="38" textAnchor="middle" fontSize="10" fontWeight="800" fill="#2DD4BF">HABITACIÓN CERRADA (SOLO SINTAXIS)</text>
+                <rect x="220" y="50" width="160" height="50" rx="8" fill="#FEF3C7" />
+                <text x="300" y="72" textAnchor="middle" fontSize="11" fontWeight="800" fill="#78350F">Regla formal</text>
+                <text x="300" y="90" textAnchor="middle" fontSize="12" fontWeight="700" fill="#14213D">
+                  {chinaInput} → {chinaInput === '龍' ? '水' : chinaInput === '心' ? '思' : '知'}
+                </text>
+                <text x="300" y="124" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#FCA5A5">
+                  ⊘ Sin acceso al significado (semántica)
+                </text>
+
+                {/* Input slot & animated flow */}
+                <rect x="35" y="54" width="84" height="44" rx="10" fill="#0F172A" stroke="#38BDF8" strokeWidth="2" />
+                <text x="77" y="72" textAnchor="middle" fontSize="9" fill="#94A3B8">INPUT</text>
+                <text x="77" y="90" textAnchor="middle" fontSize="16" fontWeight="800" fill="#38BDF8">{chinaInput}</text>
+                <motion.line
+                  x1="119" y1="76" x2="175" y2="76"
+                  stroke="#38BDF8" strokeWidth="2.5" strokeDasharray="5 4"
+                  animate={prefersReduced ? undefined : { strokeDashoffset: [0, -18] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}
+                />
+
+                {/* Output slot & animated flow */}
+                <motion.line
+                  x1="425" y1="76" x2="481" y2="76"
+                  stroke="#2DD4BF" strokeWidth="2.5" strokeDasharray="5 4"
+                  animate={prefersReduced ? undefined : { strokeDashoffset: [0, -18] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}
+                />
+                <rect x="481" y="54" width="84" height="44" rx="10" fill="#0F172A" stroke={chinaOutput ? '#2DD4BF' : '#475569'} strokeWidth="2" />
+                <text x="523" y="72" textAnchor="middle" fontSize="9" fill="#94A3B8">OUTPUT</text>
+                <text x="523" y="90" textAnchor="middle" fontSize="16" fontWeight="800" fill="#2DD4BF">
+                  {chinaOutput ?? '?'}
+                </text>
+              </svg>
+            </div>
             <div className="grid sm:grid-cols-3 gap-3 text-xs">
               <div className="rounded-xl bg-[var(--bg-surface-muted)] p-3.5 space-y-2">
                 <p className="font-bold">1. Input entrante:</p>
@@ -505,6 +818,45 @@ export default function LaboratorioPage() {
               Clasificá cada mediador cultural según su orientación principal (externa = herramienta;
               interna = signo):
             </p>
+            {/* Outward Tool vs Inward Sign Vectors SVG */}
+            <div className="rounded-2xl bg-[#0F172A] border border-[var(--border-subtle)] p-3 overflow-hidden">
+              <svg viewBox="0 0 600 145" className="w-full h-auto block" role="img" aria-label="Orientación externa de la herramienta frente a orientación interna del signo">
+                <circle cx="300" cy="72" r="34" fill="#1E293B" stroke="#A78BFA" strokeWidth="2.5" />
+                <text x="300" y="76" textAnchor="middle" fontSize="11" fontWeight="800" fill="#F8FAFC">Sujeto</text>
+
+                {/* Outward Tool Vector (Left) */}
+                <motion.line
+                  x1="264" y1="72" x2="128" y2="72"
+                  stroke="#F59E0B"
+                  strokeWidth="3.5"
+                  strokeDasharray="6 4"
+                  animate={prefersReduced ? undefined : { strokeDashoffset: [0, 20] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }}
+                />
+                <polygon points="122,72 134,65 134,79" fill="#F59E0B" />
+                <rect x="28" y="42" width="90" height="60" rx="12" fill="#1E293B" stroke="#F59E0B" strokeWidth="2" />
+                <text x="73" y="68" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#FDE68A">Herramienta</text>
+                <text x="73" y="84" textAnchor="middle" fontSize="9.5" fill="#CBD5E1">
+                  Hacia afuera ({Object.values(hsAnswers).filter((v) => v === 'herramienta').length}/2)
+                </text>
+
+                {/* Inward Sign Vector (Right -> Subject) */}
+                <motion.line
+                  x1="472" y1="72" x2="342" y2="72"
+                  stroke="#2DD4BF"
+                  strokeWidth="3.5"
+                  strokeDasharray="6 4"
+                  animate={prefersReduced ? undefined : { strokeDashoffset: [0, 20] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }}
+                />
+                <polygon points="336,72 348,65 348,79" fill="#2DD4BF" />
+                <rect x="476" y="42" width="96" height="60" rx="12" fill="#1E293B" stroke="#2DD4BF" strokeWidth="2" />
+                <text x="524" y="68" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#2DD4BF">Signo</text>
+                <text x="524" y="84" textAnchor="middle" fontSize="9.5" fill="#CBD5E1">
+                  Hacia adentro ({Object.values(hsAnswers).filter((v) => v === 'signo').length}/2)
+                </text>
+              </svg>
+            </div>
             {[
               { id: 'martillo', label: 'Un martillo para clavar una madera', correct: 'herramienta' },
               { id: 'nudo', label: 'Un recordatorio escrito en tu agenda para no olvidar un concepto', correct: 'signo' },
@@ -545,6 +897,35 @@ export default function LaboratorioPage() {
         {/* LAB 7: ZDP */}
         {activeLab === 'zdp' && (
           <div className="space-y-4">
+            {/* Expanding Real -> Potencial ZDP Bridge SVG */}
+            <div className="rounded-2xl bg-[#0F172A] border border-[var(--border-subtle)] p-3 overflow-hidden">
+              <svg viewBox="0 0 600 155" className="w-full h-auto block" role="img" aria-label="Puente expansivo de la Zona de Desarrollo Próximo">
+                <rect x="34" y="92" width="136" height="42" rx="10" fill="#1E293B" stroke="#94A3B8" strokeWidth="2" />
+                <text x="102" y="117" textAnchor="middle" fontSize="11" fontWeight="700" fill="#F8FAFC">Nivel Real</text>
+
+                <rect x="430" y="92" width="136" height="42" rx="10" fill="#064E3B" stroke="#2DD4BF" strokeWidth="2" />
+                <text x="498" y="117" textAnchor="middle" fontSize="11" fontWeight="700" fill="#CCFBF1">Nivel Potencial</text>
+
+                {/* Base faint arc */}
+                <path d="M 170 100 Q 300 28 430 100" fill="none" stroke="#334155" strokeWidth="6" strokeLinecap="round" />
+                {/* Animated expanding bridge */}
+                <motion.path
+                  d="M 170 100 Q 300 28 430 100"
+                  fill="none"
+                  stroke="#FDE68A"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  animate={{
+                    pathLength: zdpSolvedMode ? 1 : zdpHintLevel === 0 ? 0.15 : zdpHintLevel === 1 ? 0.55 : 0.9,
+                  }}
+                  transition={{ duration: 0.55, ease: 'easeOut' }}
+                />
+                <rect x="218" y="24" width="164" height="26" rx="8" fill="#7C3AED" />
+                <text x="300" y="41" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#FFFFFF">
+                  ZDP (Pistas: {zdpHintLevel}/2)
+                </text>
+              </svg>
+            </div>
             <div className="rounded-xl bg-[var(--bg-surface-muted)] p-4 text-sm space-y-2">
               <p className="font-bold">
                 Desafío integrador: ¿Por qué Pozo ubica a Vygotsky en el Organicismo y al
@@ -603,6 +984,63 @@ export default function LaboratorioPage() {
         {/* LAB 8: REVOLUCIÓN CIENTÍFICA */}
         {activeLab === 'revolucion-cientifica' && (
           <div className="space-y-4">
+            {/* Kuhnian Cycle Ring + Anomaly Gauge SVG */}
+            <div className="rounded-2xl bg-[#0F172A] border border-[var(--border-subtle)] p-3 overflow-hidden">
+              <svg viewBox="0 0 600 185" className="w-full h-auto block" role="img" aria-label="Ciclo kuhniano y medidor de anomalías científicas">
+                {/* Cycle ring */}
+                <circle cx="190" cy="92" r="56" fill="none" stroke="#334155" strokeWidth="3" strokeDasharray="6 4" />
+                {[
+                  { label: 'Ciencia Normal', x: 190, y: 30, active: anomalies === 0 && !converted, color: '#38BDF8' },
+                  { label: 'Anomalías', x: 280, y: 92, active: anomalies > 0 && anomalies < 3 && !converted, color: '#F59E0B' },
+                  { label: 'Crisis', x: 190, y: 154, active: anomalies >= 3 && !converted, color: '#EF4444' },
+                  { label: 'Revolución', x: 100, y: 92, active: converted, color: '#10B981' },
+                ].map((stage) => (
+                  <g key={stage.label}>
+                    <motion.rect
+                      x={stage.x - 46}
+                      y={stage.y - 14}
+                      width="92"
+                      height="28"
+                      rx="9"
+                      fill={stage.active ? stage.color : '#1E293B'}
+                      stroke={stage.color}
+                      strokeWidth="2"
+                      animate={{ scale: stage.active ? 1.07 : 1 }}
+                      style={{ transformOrigin: `${stage.x}px ${stage.y}px` }}
+                    />
+                    <text
+                      x={stage.x}
+                      y={stage.y + 4}
+                      textAnchor="middle"
+                      fontSize="10"
+                      fontWeight="800"
+                      fill={stage.active ? '#0F172A' : '#E2E8F0'}
+                    >
+                      {stage.label}
+                    </text>
+                  </g>
+                ))}
+
+                {/* Anomaly Gauge */}
+                <rect x="370" y="42" width="195" height="98" rx="12" fill="#1E293B" stroke="#475569" strokeWidth="1.5" />
+                <text x="467" y="64" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#F8FAFC">
+                  Medidor de anomalías ({anomalies}/3+)
+                </text>
+                <rect x="392" y="80" width="150" height="14" rx="7" fill="#0F172A" />
+                <motion.rect
+                  x="392"
+                  y="80"
+                  height="14"
+                  rx="7"
+                  fill={anomalies >= 3 ? '#EF4444' : anomalies > 0 ? '#F59E0B' : '#38BDF8'}
+                  animate={{ width: Math.min(150, anomalies * 50) }}
+                  transition={{ duration: 0.35 }}
+                />
+                <text x="467" y="118" textAnchor="middle" fontSize="10" fill="#CBD5E1">
+                  Paradigma rival: {hasAlternative ? 'Propuesto ✓' : 'No aún'}
+                </text>
+              </svg>
+            </div>
             <div className="rounded-xl bg-[var(--bg-surface-muted)] p-4 space-y-2">
               <p className="text-xs font-bold uppercase text-pink-600 dark:text-pink-400">
                 Estado de la comunidad científica
@@ -652,6 +1090,8 @@ export default function LaboratorioPage() {
             </div>
           </div>
         )}
+          </motion.div>
+        </AnimatePresence>
 
         {/* Scope & Limits Disclaimer */}
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/50 p-3.5 text-xs space-y-1">

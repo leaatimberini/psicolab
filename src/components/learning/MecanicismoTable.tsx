@@ -1,13 +1,30 @@
 'use client';
 
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { MECANICISMO_ORGANICISMO_TABLE } from '@/content/references/glossaryAndMap';
-import { CheckCircle2, Eye, HelpCircle } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, HelpCircle } from 'lucide-react';
 
 export function MecanicismoTable() {
   const [quizMode, setQuizMode] = useState(false);
   const [revealed, setRevealed] = useState<Record<number, boolean>>({});
   const [selectedRow, setSelectedRow] = useState<number>(0);
+
+  const allRevealed =
+    MECANICISMO_ORGANICISMO_TABLE.length > 0 &&
+    MECANICISMO_ORGANICISMO_TABLE.every((_, idx) => Boolean(revealed[idx]));
+
+  const toggleAllRevealed = () => {
+    if (allRevealed) {
+      setRevealed({});
+    } else {
+      const next: Record<number, boolean> = {};
+      MECANICISMO_ORGANICISMO_TABLE.forEach((_, idx) => {
+        next[idx] = true;
+      });
+      setRevealed(next);
+    }
+  };
 
   return (
     <div className="surface-card rounded-2xl p-5 space-y-4">
@@ -20,26 +37,47 @@ export function MecanicismoTable() {
             Mecanicismo vs. Organicismo en Psicología Cognitiva
           </h3>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setQuizMode((q) => !q);
-            setRevealed({});
-          }}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border border-[var(--border-subtle)] hover:border-[#7C3AED] min-h-10 self-start"
-        >
-          {quizMode ? (
-            <>
-              <Eye className="w-4 h-4" aria-hidden="true" />
-              Modo lectura completa
-            </>
-          ) : (
-            <>
-              <HelpCircle className="w-4 h-4" aria-hidden="true" />
-              Activar modo autoevaluación (ocultar celdas)
-            </>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {quizMode && (
+            <button
+              type="button"
+              onClick={toggleAllRevealed}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] hover:border-[#7C3AED] min-h-10 transition-colors"
+            >
+              {allRevealed ? (
+                <>
+                  <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                  Ocultar todas
+                </>
+              ) : (
+                <>
+                  <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                  Revelar todas
+                </>
+              )}
+            </button>
           )}
-        </button>
+          <button
+            type="button"
+            onClick={() => {
+              setQuizMode((q) => !q);
+              setRevealed({});
+            }}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border border-[var(--border-subtle)] hover:border-[#7C3AED] min-h-10"
+          >
+            {quizMode ? (
+              <>
+                <Eye className="w-4 h-4" aria-hidden="true" />
+                Modo lectura completa
+              </>
+            ) : (
+              <>
+                <HelpCircle className="w-4 h-4" aria-hidden="true" />
+                Activar modo autoevaluación (ocultar celdas)
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       <div className="overflow-x-auto -mx-2 px-2">
@@ -69,27 +107,63 @@ export function MecanicismoTable() {
                 >
                   <td className="py-3 pr-3 font-bold">{row.dimension}</td>
                   <td className="py-3 px-3">
-                    {isHidden ? (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setRevealed((prev) => ({ ...prev, [idx]: true }));
-                        }}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface-muted)] text-xs font-semibold hover:bg-[#7C3AED]/15"
-                      >
-                        Intentá recordarlo → Revelar
-                      </button>
-                    ) : (
-                      row.mecanicismo
-                    )}
+                    <AnimatePresence mode="wait" initial={false}>
+                      {isHidden ? (
+                        <motion.button
+                          key="hidden-btn"
+                          type="button"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.15 }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRevealed((prev) => ({ ...prev, [idx]: true }));
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface-muted)] text-xs font-semibold hover:bg-[#7C3AED]/15"
+                        >
+                          Intentá recordarlo → Revelar
+                        </motion.button>
+                      ) : (
+                        <motion.span
+                          key="revealed-mec"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="inline-block"
+                        >
+                          {row.mecanicismo}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </td>
                   <td className="py-3 pl-3">
-                    {isHidden ? (
-                      <span className="text-[var(--fg-muted)] italic">Oculto</span>
-                    ) : (
-                      row.organicismo
-                    )}
+                    <AnimatePresence mode="wait" initial={false}>
+                      {isHidden ? (
+                        <motion.span
+                          key="hidden-org"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.15 }}
+                          className="text-[var(--fg-muted)] italic inline-block"
+                        >
+                          Oculto
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="revealed-org"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="inline-block"
+                        >
+                          {row.organicismo}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </td>
                 </tr>
               );

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { MotionConfig, motion } from 'motion/react';
 import {
   Home,
   BookOpen,
@@ -91,6 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   return (
+    <MotionConfig reducedMotion={store.preferences.reducedMotion ? 'always' : 'user'}>
     <div className="min-h-dvh flex flex-col lg:flex-row">
       <a
         href="#contenido-principal"
@@ -135,14 +137,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <Link
                         href={item.href}
                         className={cn(
-                          'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors',
+                          'relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors',
                           active
-                            ? 'bg-[#14213D] text-white dark:bg-[#7C3AED]'
+                            ? 'text-white'
                             : 'text-[var(--fg-secondary)] hover:bg-[var(--bg-surface-muted)]'
                         )}
                       >
-                        <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{item.label}</span>
+                        {active && (
+                          <motion.span
+                            layoutId="desktop-nav-active"
+                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                            className="absolute inset-0 rounded-xl bg-[#14213D] dark:bg-[#7C3AED]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <Icon className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span className="relative z-10">{item.label}</span>
                       </Link>
                     </li>
                   );
@@ -163,14 +173,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <Link
                         href={item.href}
                         className={cn(
-                          'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors',
+                          'relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors',
                           active
-                            ? 'bg-[#14213D] text-white dark:bg-[#7C3AED]'
+                            ? 'text-white'
                             : 'text-[var(--fg-secondary)] hover:bg-[var(--bg-surface-muted)]'
                         )}
                       >
-                        <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>{item.label}</span>
+                        {active && (
+                          <motion.span
+                            layoutId="desktop-nav-active"
+                            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                            className="absolute inset-0 rounded-xl bg-[#14213D] dark:bg-[#7C3AED]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <Icon className="relative z-10 w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span className="relative z-10">{item.label}</span>
                       </Link>
                     </li>
                   );
@@ -320,7 +338,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             !store.preferences.focusMode && 'pb-24 lg:pb-10'
           )}
         >
-          {children}
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+          >
+            {children}
+          </motion.div>
           <footer className="mt-10 pt-4 border-t border-[var(--border-subtle)] text-center text-xs text-[var(--fg-muted)] no-print">
             PsicoLab II · Herramienta independiente de apoyo al estudio (no oficial UAI) ·
             Créditos:{' '}
@@ -351,14 +376,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     href={item.href}
                     className={cn(
-                      'flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl min-h-12 text-[11px] font-semibold transition-colors',
+                      'relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl min-h-12 text-[11px] font-semibold transition-colors',
                       active
                         ? 'text-[#7C3AED] dark:text-[#2DD4BF]'
                         : 'text-[var(--fg-muted)]'
                     )}
                   >
-                    <Icon className="w-5 h-5" aria-hidden="true" />
-                    <span>{item.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="mobile-nav-active"
+                        transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                        className="absolute inset-x-1.5 inset-y-0.5 rounded-xl bg-[#7C3AED]/10 dark:bg-[#2DD4BF]/15"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon className="relative z-10 w-5 h-5" aria-hidden="true" />
+                    <span className="relative z-10">{item.label}</span>
                   </Link>
                 </li>
               );
@@ -367,5 +400,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       )}
     </div>
+    </MotionConfig>
   );
 }

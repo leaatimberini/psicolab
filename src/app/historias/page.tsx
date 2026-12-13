@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { BookMarked, CheckCircle2, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { STORIES } from '@/content/stories/storiesData';
 import { StoryIllustration } from '@/components/stories/StoryIllustration';
@@ -113,119 +114,140 @@ export default function HistoriasPage() {
             ))}
           </div>
         ) : (
-          <>
-            <div className="flex items-center justify-between text-xs font-bold text-[var(--fg-muted)]">
-              <span>
-                Escena {sceneIdx + 1} de {story.scenes.length}: {scene.title}
-              </span>
-              <div className="flex gap-1">
-                {story.scenes.map((sc, idx) => (
-                  <button
-                    key={sc.id}
-                    type="button"
-                    aria-label={`Ir a escena ${idx + 1}`}
-                    onClick={() => {
-                      setSceneIdx(idx);
-                      setChosenOption(null);
-                    }}
-                    className={`w-6 h-2 rounded-full transition-colors ${
-                      idx === sceneIdx ? 'bg-[#7C3AED]' : 'bg-[var(--border-subtle)]'
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <StoryIllustration scene={scene} />
-
-            <div className="space-y-3">
-              <p className="text-sm sm:text-base leading-relaxed">{scene.narration}</p>
-              <div className="space-y-2">
-                {scene.dialogue.map((line, i) => (
-                  <div
-                    key={i}
-                    className="rounded-xl bg-[var(--bg-surface-muted)] px-4 py-3 text-sm"
-                  >
-                    <span className="font-extrabold text-[#7C3AED] dark:text-[#A78BFA]">
-                      {line.speaker}:{' '}
-                    </span>
-                    <span>«{line.text}»</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Interactive Decision if present */}
-            {scene.choicePrompt && scene.choices && (
-              <div className="rounded-2xl border border-[#7C3AED]/40 bg-[#7C3AED]/5 p-4 space-y-3">
-                <p className="text-sm font-extrabold">{scene.choicePrompt}</p>
-                <div className="space-y-2">
-                  {scene.choices.map((ch, idx) => (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${story.id}-${scene.id}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="space-y-5"
+            >
+              <div className="flex items-center justify-between text-xs font-bold text-[var(--fg-muted)]">
+                <span>
+                  Escena {sceneIdx + 1} de {story.scenes.length}: {scene.title}
+                </span>
+                <div className="flex gap-1">
+                  {story.scenes.map((sc, idx) => (
                     <button
-                      key={idx}
+                      key={sc.id}
                       type="button"
-                      onClick={() => setChosenOption(idx)}
-                      className={`w-full text-left p-3 rounded-xl border text-sm font-medium transition-colors min-h-11 ${
-                        chosenOption === idx
-                          ? ch.isOptimal
-                            ? 'bg-emerald-100 border-emerald-500 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100'
-                            : 'bg-amber-100 border-amber-500 text-amber-950 dark:bg-amber-950 dark:text-amber-100'
-                          : 'surface-card hover:border-[#7C3AED]'
+                      aria-label={`Ir a escena ${idx + 1}`}
+                      onClick={() => {
+                        setSceneIdx(idx);
+                        setChosenOption(null);
+                      }}
+                      className={`w-6 h-2 rounded-full transition-colors ${
+                        idx === sceneIdx ? 'bg-[#7C3AED]' : 'bg-[var(--border-subtle)]'
                       }`}
-                    >
-                      {ch.label}
-                    </button>
+                    />
                   ))}
                 </div>
-                {chosenOption !== null && (
-                  <p className="text-xs font-semibold pt-1">
-                    {scene.choices[chosenOption].feedback}
-                  </p>
-                )}
               </div>
-            )}
 
-            {/* Navigation */}
-            <div className="flex items-center justify-between pt-2">
-              <button
-                type="button"
-                disabled={sceneIdx === 0}
-                onClick={() => {
-                  setSceneIdx((i) => Math.max(0, i - 1));
-                  setChosenOption(null);
-                }}
-                className="inline-flex items-center gap-1 px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] text-xs font-bold disabled:opacity-40 min-h-11"
-              >
-                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                Escena anterior
-              </button>
+              <StoryIllustration scene={scene} />
 
-              {!isLastScene ? (
+              <div className="space-y-3">
+                <p className="text-sm sm:text-base leading-relaxed">{scene.narration}</p>
+                <div className="space-y-2">
+                  {scene.dialogue.map((line, i) => (
+                    <motion.div
+                      key={`${scene.id}-dlg-${i}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2, delay: 0.06 + i * 0.07 }}
+                      className="rounded-xl bg-[var(--bg-surface-muted)] px-4 py-3 text-sm"
+                    >
+                      <span className="font-extrabold text-[#7C3AED] dark:text-[#A78BFA]">
+                        {line.speaker}:{' '}
+                      </span>
+                      <span>«{line.text}»</span>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Interactive Decision if present */}
+              {scene.choicePrompt && scene.choices && (
+                <div className="rounded-2xl border border-[#7C3AED]/40 bg-[#7C3AED]/5 p-4 space-y-3">
+                  <p className="text-sm font-extrabold">{scene.choicePrompt}</p>
+                  <div className="space-y-2">
+                    {scene.choices.map((ch, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setChosenOption(idx)}
+                        className={`w-full text-left p-3 rounded-xl border text-sm font-medium transition-colors min-h-11 ${
+                          chosenOption === idx
+                            ? ch.isOptimal
+                              ? 'bg-emerald-100 border-emerald-500 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100'
+                              : 'bg-amber-100 border-amber-500 text-amber-950 dark:bg-amber-950 dark:text-amber-100'
+                            : 'surface-card hover:border-[#7C3AED]'
+                        }`}
+                      >
+                        {ch.label}
+                      </button>
+                    ))}
+                  </div>
+                  <AnimatePresence>
+                    {chosenOption !== null && (
+                      <motion.p
+                        key={`fb-${chosenOption}`}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="text-xs font-semibold pt-1"
+                      >
+                        {scene.choices[chosenOption].feedback}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
+
+              {/* Navigation */}
+              <div className="flex items-center justify-between pt-2">
                 <button
                   type="button"
+                  disabled={sceneIdx === 0}
                   onClick={() => {
-                    setSceneIdx((i) => Math.min(story.scenes.length - 1, i + 1));
+                    setSceneIdx((i) => Math.max(0, i - 1));
                     setChosenOption(null);
                   }}
-                  className="inline-flex items-center gap-1 px-4 py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-bold min-h-11"
+                  className="inline-flex items-center gap-1 px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] text-xs font-bold disabled:opacity-40 min-h-11"
                 >
-                  Siguiente escena
-                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                  Escena anterior
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => markStoryCompleted(story.id)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold min-h-11"
-                >
-                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  {store.completedStories.includes(story.id)
-                    ? 'Historia completada'
-                    : 'Marcar historia como completada (+40 XP)'}
-                </button>
-              )}
-            </div>
-          </>
+
+                {!isLastScene ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSceneIdx((i) => Math.min(story.scenes.length - 1, i + 1));
+                      setChosenOption(null);
+                    }}
+                    className="inline-flex items-center gap-1 px-4 py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-bold min-h-11"
+                  >
+                    Siguiente escena
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => markStoryCompleted(story.id)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold min-h-11"
+                  >
+                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                    {store.completedStories.includes(story.id)
+                      ? 'Historia completada'
+                      : 'Marcar historia como completada (+40 XP)'}
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </AnimatePresence>
         )}
 
         {/* Theoretical Wrap-up & Exam Question */}

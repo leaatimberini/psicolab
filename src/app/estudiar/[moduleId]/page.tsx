@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   Bookmark,
@@ -37,11 +38,30 @@ export default function ModuleDetailPage() {
   const mod = getModuleById(params.moduleId);
   const concepts = mod ? getConceptsByModule(mod.id as ModuleId) : [];
 
-  const initialConceptId = searchParams.get('concepto') ?? concepts[0]?.id ?? '';
+  const urlConcept = searchParams.get('concepto');
+  const initialConceptId =
+    urlConcept && concepts.some((c) => c.id === urlConcept)
+      ? urlConcept
+      : concepts[0]?.id ?? '';
+  const [prevUrlConcept, setPrevUrlConcept] = useState<string | null>(urlConcept);
   const [activeConceptId, setActiveConceptId] = useState(initialConceptId);
   const [activeLevel, setActiveLevel] = useState(1);
   const [transferAnswer, setTransferAnswer] = useState('');
   const [showTransferSolution, setShowTransferSolution] = useState(false);
+  const [checkedPoints, setCheckedPoints] = useState<Record<string, boolean>>({});
+  const [savedFeedback, setSavedFeedback] = useState<'mastered' | 'reinforce' | null>(null);
+
+  if (urlConcept !== prevUrlConcept) {
+    setPrevUrlConcept(urlConcept);
+    if (urlConcept && concepts.some((c) => c.id === urlConcept)) {
+      setActiveConceptId(urlConcept);
+      setActiveLevel(1);
+      setTransferAnswer('');
+      setShowTransferSolution(false);
+      setCheckedPoints({});
+      setSavedFeedback(null);
+    }
+  }
 
   const {
     store,
@@ -134,6 +154,8 @@ export default function ModuleDetailPage() {
                 setActiveLevel(1);
                 setTransferAnswer('');
                 setShowTransferSolution(false);
+                setCheckedPoints({});
+                setSavedFeedback(null);
               }}
               className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-colors text-left min-h-11 ${
                 selected
@@ -151,7 +173,15 @@ export default function ModuleDetailPage() {
       </div>
 
       {/* Active Concept 6-Level Explorer */}
-      <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-5">
+      <AnimatePresence mode="wait">
+      <motion.section
+        key={activeConcept.id}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -4 }}
+        transition={{ duration: 0.18, ease: 'easeOut' }}
+        className="surface-card rounded-2xl p-5 sm:p-6 space-y-5"
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -225,7 +255,16 @@ export default function ModuleDetailPage() {
         </div>
 
         {/* Level Content */}
-        <div className="rounded-2xl bg-[var(--bg-surface-muted)]/60 p-4 sm:p-5 space-y-4">
+        <div className="rounded-2xl bg-[var(--bg-surface-muted)]/60 p-4 sm:p-5 overflow-hidden">
+          <AnimatePresence mode="wait">
+          <motion.div
+            key={`${activeConcept.id}-lvl-${activeLevel}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="space-y-4"
+          >
           {activeLevel === 1 && (
             <div className="space-y-2">
               <h3 className="font-extrabold text-base">Nivel 1 — Explicámelo fácil</h3>
@@ -346,6 +385,18 @@ export default function ModuleDetailPage() {
                     </ul>
                   </div>
                 </div>
+                {activeConcept.level5ExamGuide.structureTips.length > 0 && (
+                  <div className="rounded-xl bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-900 p-3 text-xs space-y-1.5">
+                    <p className="font-bold text-[#6D28D9] dark:text-[#A78BFA]">
+                      Consejos de estructura para el parcial:
+                    </p>
+                    <ul className="list-disc pl-4 space-y-1 text-[var(--fg-secondary)]">
+                      {activeConcept.level5ExamGuide.structureTips.map((tip) => (
+                        <li key={tip}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -381,7 +432,12 @@ export default function ModuleDetailPage() {
                 </div>
 
                 {showTransferSolution && (
-                  <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 p-4 space-y-3 text-sm">
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 p-4 space-y-3 text-sm"
+                  >
                     <p>
                       <strong>Razonamiento esperado:</strong>{' '}
                       {activeConcept.level6Transfer.expectedReasoning}
@@ -390,10 +446,50 @@ export default function ModuleDetailPage() {
                       <strong>Atención a la diferencia:</strong>{' '}
                       {activeConcept.level6Transfer.distinguishFrom}
                     </p>
+                    {activeConcept.level6Transfer.selfCheckPoints.length > 0 && (
+                      <div className="rounded-xl bg-[var(--bg-surface)] border border-emerald-200 dark:border-emerald-800 p-3 space-y-2 text-xs">
+                        <p className="font-bold text-emerald-900 dark:text-emerald-200">
+                          Autochequeo antes de calificarte:
+                        </p>
+                        <div className="space-y-1.5">
+                          {activeConcept.level6Transfer.selfCheckPoints.map((pt, idx) => {
+                            const pointKey = `${activeConcept.id}-chk-${idx}`;
+                            const isChecked = Boolean(checkedPoints[pointKey]);
+                            return (
+                              <label
+                                key={pointKey}
+                                className="flex items-start gap-2 cursor-pointer select-none"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={(e) =>
+                                    setCheckedPoints((prev) => ({
+                                      ...prev,
+                                      [pointKey]: e.target.checked,
+                                    }))
+                                  }
+                                  className="mt-0.5 rounded border-emerald-400 text-[#7C3AED] focus:ring-[#7C3AED]"
+                                />
+                                <span
+                                  className={
+                                    isChecked
+                                      ? 'line-through text-[var(--fg-muted)]'
+                                      : 'text-[var(--fg-primary)]'
+                                  }
+                                >
+                                  {pt}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                     <div className="flex flex-wrap gap-2 pt-1">
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
                           recordPracticeResult({
                             questionId: `transfer-${activeConcept.id}`,
                             conceptId: activeConcept.id,
@@ -401,15 +497,16 @@ export default function ModuleDetailPage() {
                             isCorrect: true,
                             isApplicationOrIntegration: true,
                             confidence: 4,
-                          })
-                        }
-                        className="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold min-h-10"
+                          });
+                          setSavedFeedback('mastered');
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold min-h-10 transition-colors"
                       >
                         ✓ Lo pude aplicar y distinguir bien
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
                           recordPracticeResult({
                             questionId: `transfer-${activeConcept.id}`,
                             conceptId: activeConcept.id,
@@ -417,18 +514,40 @@ export default function ModuleDetailPage() {
                             isCorrect: false,
                             isApplicationOrIntegration: true,
                             confidence: 2,
-                          })
-                        }
-                        className="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold min-h-10"
+                          });
+                          setSavedFeedback('reinforce');
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold min-h-10 transition-colors"
                       >
                         Todavía necesito reforzarlo
                       </button>
                     </div>
-                  </div>
+                    {savedFeedback && (
+                      <motion.div
+                        role="status"
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className={`rounded-lg px-3 py-2 text-xs font-bold flex items-center gap-2 ${
+                          savedFeedback === 'mastered'
+                            ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-900/60 dark:text-emerald-100'
+                            : 'bg-amber-100 text-amber-950 dark:bg-amber-900/60 dark:text-amber-100'
+                        }`}
+                      >
+                        <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>
+                          {savedFeedback === 'mastered'
+                            ? '¡Registrado! Sumaste +15 XP y actualizamos tu progreso hacia Comprendido.'
+                            : '¡Registrado! Marcamos este concepto para refuerzo adaptativo y sumaste +5 XP por tu práctica.'}
+                        </span>
+                      </motion.div>
+                    )}
+                  </motion.div>
                 )}
               </div>
             </div>
           )}
+          </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Stepper Footer */}
@@ -450,7 +569,8 @@ export default function ModuleDetailPage() {
             Siguiente nivel →
           </button>
         </div>
-      </section>
+      </motion.section>
+      </AnimatePresence>
 
       {/* Interactive Mecanicismo vs. Organicismo Table inside Module 4 */}
       {mod.id === 'm4-pozo-cognitivas' && <MecanicismoTable />}

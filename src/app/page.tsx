@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   BookOpen,
@@ -223,20 +224,26 @@ export default function DashboardPage() {
           { href: '/practicar', title: '11 Juegos', sub: '+150 flashcards', icon: Gamepad2, color: 'text-amber-600 dark:text-amber-400' },
           { href: '/mapa', title: 'Mapa Mental', sub: 'Todo conectado', icon: Network, color: 'text-blue-600 dark:text-blue-400' },
           { href: '/tutor', title: 'PsicoTutor', sub: 'Local y verificado', icon: MessageCircleQuestion, color: 'text-emerald-600 dark:text-emerald-400' },
-        ].map((item) => {
+        ].map((item, idx) => {
           const Icon = item.icon;
           return (
-            <Link
+            <motion.div
               key={item.href}
-              href={item.href}
-              className="surface-card rounded-2xl p-4 flex flex-col gap-2 hover:border-[#7C3AED] transition-colors"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, delay: idx * 0.035, ease: 'easeOut' }}
             >
-              <Icon className={`w-5 h-5 ${item.color}`} aria-hidden="true" />
-              <div>
-                <p className="font-bold text-sm leading-tight">{item.title}</p>
-                <p className="text-xs text-[var(--fg-muted)]">{item.sub}</p>
-              </div>
-            </Link>
+              <Link
+                href={item.href}
+                className="surface-card rounded-2xl p-4 flex flex-col gap-2 hover:border-[#7C3AED] transition-colors h-full"
+              >
+                <Icon className={`w-5 h-5 ${item.color}`} aria-hidden="true" />
+                <div>
+                  <p className="font-bold text-sm leading-tight">{item.title}</p>
+                  <p className="text-xs text-[var(--fg-muted)]">{item.sub}</p>
+                </div>
+              </Link>
+            </motion.div>
           );
         })}
       </section>
@@ -281,27 +288,39 @@ export default function DashboardPage() {
             Misiones de estudio
           </h2>
           <ul className="space-y-2.5">
-            {missions.map((m) => (
-              <li key={m.label}>
+            {missions.map((m, idx) => (
+              <motion.li
+                key={m.label}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, delay: idx * 0.04, ease: 'easeOut' }}
+              >
                 <Link
                   href={m.href}
                   className="flex items-start gap-2.5 p-2.5 rounded-xl hover:bg-[var(--bg-surface-muted)] transition-colors"
                 >
-                  <CheckCircle2
-                    className={`w-4 h-4 mt-0.5 shrink-0 ${
-                      m.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-300 dark:text-slate-600'
-                    }`}
-                    aria-hidden="true"
-                  />
+                  <motion.span
+                    initial={false}
+                    animate={{ scale: m.done ? [1, 1.2, 1] : 1 }}
+                    transition={{ duration: 0.28 }}
+                    className="mt-0.5 shrink-0 inline-flex"
+                  >
+                    <CheckCircle2
+                      className={`w-4 h-4 ${
+                        m.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-300 dark:text-slate-600'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </motion.span>
                   <span
-                    className={`text-xs font-medium ${
+                    className={`text-xs font-medium transition-colors ${
                       m.done ? 'line-through text-[var(--fg-muted)]' : 'text-[var(--fg-primary)]'
                     }`}
                   >
                     {m.label}
                   </span>
                 </Link>
-              </li>
+              </motion.li>
             ))}
           </ul>
           <p className="text-[11px] text-[var(--fg-muted)] pt-1">
@@ -319,7 +338,7 @@ export default function DashboardPage() {
           </Link>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {MODULES.map((mod) => {
+          {MODULES.map((mod, idx) => {
             const concepts = ALL_CONCEPTS.filter((c) => c.moduleId === mod.id);
             const avg =
               concepts.length > 0
@@ -331,31 +350,37 @@ export default function DashboardPage() {
                   )
                 : 0;
             return (
-              <Link
+              <motion.div
                 key={mod.id}
-                href={`/estudiar/${mod.id}`}
-                className="p-4 rounded-2xl border border-[var(--border-subtle)] hover:border-[#7C3AED] transition-colors space-y-2.5"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, delay: idx * 0.04, ease: 'easeOut' }}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--fg-muted)]">
-                    Módulo {mod.number}
-                  </span>
-                  <span className="text-xs font-bold">{hydrated ? `${avg}%` : '0%'}</span>
-                </div>
-                <div>
-                  <p className="font-bold text-sm leading-snug">{mod.author}</p>
-                  <p className="text-xs text-[var(--fg-muted)] line-clamp-1">{mod.title}</p>
-                </div>
-                <div className="h-2 rounded-full bg-[var(--bg-surface-muted)] overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{
-                      width: `${hydrated ? avg : 0}%`,
-                      backgroundColor: mod.accentColor,
-                    }}
-                  />
-                </div>
-              </Link>
+                <Link
+                  href={`/estudiar/${mod.id}`}
+                  className="block p-4 rounded-2xl border border-[var(--border-subtle)] hover:border-[#7C3AED] transition-colors space-y-2.5 h-full"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--fg-muted)]">
+                      Módulo {mod.number}
+                    </span>
+                    <span className="text-xs font-bold">{hydrated ? `${avg}%` : '0%'}</span>
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm leading-snug">{mod.author}</p>
+                    <p className="text-xs text-[var(--fg-muted)] line-clamp-1">{mod.title}</p>
+                  </div>
+                  <div className="h-2 rounded-full bg-[var(--bg-surface-muted)] overflow-hidden">
+                    <motion.div
+                      className="h-full rounded-full"
+                      initial={{ width: '0%' }}
+                      animate={{ width: `${hydrated ? avg : 0}%` }}
+                      transition={{ duration: 0.55, ease: 'easeOut', delay: 0.08 + idx * 0.03 }}
+                      style={{ backgroundColor: mod.accentColor }}
+                    />
+                  </div>
+                </Link>
+              </motion.div>
             );
           })}
         </div>

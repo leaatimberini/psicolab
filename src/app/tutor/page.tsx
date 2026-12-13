@@ -2,7 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { MessageCircleQuestion, Send, ShieldCheck } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { MessageCircleQuestion, Send, ShieldCheck, BookOpen } from 'lucide-react';
+import { ALL_CONCEPTS } from '@/content/concepts';
 import {
   answerTutorQuery,
   type TutorQuickAction,
@@ -31,8 +33,10 @@ const QUICK_ACTIONS: { id: TutorQuickAction; label: string }[] = [
 ];
 
 export default function TutorPage() {
+  const shouldReduceMotion = useReducedMotion();
   const [input, setInput] = useState('');
   const [lastConceptId, setLastConceptId] = useState<string | undefined>('m1-complejidad-polos');
+  const [turnIndex, setTurnIndex] = useState(0);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
@@ -42,6 +46,10 @@ export default function TutorPage() {
     },
   ]);
 
+  const activeContextConcept = lastConceptId
+    ? ALL_CONCEPTS.find((c) => c.id === lastConceptId)
+    : undefined;
+
   const sendMessage = (text: string, action?: TutorQuickAction) => {
     const trimmed = text.trim();
     const userLabel =
@@ -49,16 +57,17 @@ export default function TutorPage() {
       QUICK_ACTIONS.find((a) => a.id === action)?.label ||
       'Consulta de estudio';
 
-    const reply: TutorResponse = answerTutorQuery(trimmed, action, lastConceptId);
+    const reply: TutorResponse = answerTutorQuery(trimmed, action, lastConceptId, turnIndex);
+    setTurnIndex((t) => t + 1);
     if (reply.suggestedConceptId) {
       setLastConceptId(reply.suggestedConceptId);
     }
 
     setMessages((prev) => [
       ...prev,
-      { id: `u-${Date.now()}`, role: 'user', text: userLabel },
+      { id: `u-${turnIndex}`, role: 'user', text: userLabel },
       {
-        id: `t-${Date.now() + 1}`,
+        id: `t-${turnIndex}`,
         role: 'tutor',
         text: reply.text,
         references: reply.references,
@@ -86,6 +95,16 @@ export default function TutorPage() {
         </p>
       </div>
 
+      {/* Active context topic pill */}
+      {activeContextConcept && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#7C3AED]/10 text-[#6D28D9] dark:text-[#A78BFA] font-semibold">
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            Tema en contexto: {activeContextConcept.title} ({activeContextConcept.author})
+          </span>
+        </div>
+      )}
+
       {/* 9 Quick Actions */}
       <div className="flex flex-wrap gap-1.5" aria-label="Acciones rápidas de PsicoTutor">
         {QUICK_ACTIONS.map((qa) => (
@@ -93,7 +112,7 @@ export default function TutorPage() {
             key={qa.id}
             type="button"
             onClick={() => sendMessage(input, qa.id)}
-            className="px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#7C3AED] text-xs font-semibold min-h-10"
+            className="px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#7C3AED] text-xs font-semibold min-h-10 transition-colors"
           >
             {qa.label}
           </button>
@@ -105,39 +124,44 @@ export default function TutorPage() {
         aria-live="polite"
         className="surface-card rounded-2xl p-4 sm:p-5 space-y-4 min-h-[340px] max-h-[520px] overflow-y-auto"
       >
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
-          >
-            <div
-              className={`max-w-[90%] sm:max-w-[82%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line leading-relaxed ${
-                m.role === 'user'
-                  ? 'bg-[#14213D] text-white dark:bg-[#7C3AED]'
-                  : 'bg-[var(--bg-surface-muted)] text-[var(--fg-primary)]'
-              }`}
+        <AnimatePresence initial={false}>
+          {messages.map((m) => (
+            <motion.div
+              key={m.id}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
+              className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
             >
-              {m.text}
-              {m.references && m.references.length > 0 && (
-                <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] text-[11px] text-[var(--fg-muted)] space-y-1">
-                  <p>
-                    <strong>Fuentes consultadas:</strong> {m.references.join(' · ')}
-                  </p>
-                  {m.suggestedModuleId && (
-                    <Link
-                      href={`/estudiar/${m.suggestedModuleId}${
-                        m.suggestedConceptId ? `?concepto=${m.suggestedConceptId}` : ''
-                      }`}
-                      className="inline-block font-bold text-[#7C3AED] dark:text-[#A78BFA] underline"
-                    >
-                      Abrir este concepto en el módulo →
-                    </Link>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
+              <div
+                className={`max-w-[90%] sm:max-w-[82%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line leading-relaxed ${
+                  m.role === 'user'
+                    ? 'bg-[#14213D] text-white dark:bg-[#7C3AED]'
+                    : 'bg-[var(--bg-surface-muted)] text-[var(--fg-primary)]'
+                }`}
+              >
+                {m.text}
+                {m.references && m.references.length > 0 && (
+                  <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] text-[11px] text-[var(--fg-muted)] space-y-1">
+                    <p>
+                      <strong>Fuentes consultadas:</strong> {m.references.join(' · ')}
+                    </p>
+                    {m.suggestedModuleId && (
+                      <Link
+                        href={`/estudiar/${m.suggestedModuleId}${
+                          m.suggestedConceptId ? `?concepto=${m.suggestedConceptId}` : ''
+                        }`}
+                        className="inline-block font-bold text-[#7C3AED] dark:text-[#A78BFA] underline"
+                      >
+                        Abrir este concepto en el módulo →
+                      </Link>
+                    )}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </section>
 
       {/* Input Form */}

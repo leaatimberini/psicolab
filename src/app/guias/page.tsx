@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Clock, Calendar, ArrowRight, HeartHandshake, BookOpenCheck } from 'lucide-react';
 import { useProgress } from '@/features/progress/ProgressContext';
 import { daysUntil } from '@/lib/utils';
@@ -97,6 +98,7 @@ const URGENCY_TRACKS = [
 
 export default function GuiasPage() {
   const { store, updatePreferences } = useProgress();
+  const shouldReduceMotion = useReducedMotion();
   const [selectedTrack, setSelectedTrack] = useState('30min');
   const remaining = daysUntil(store.preferences.examDateISO);
 
@@ -183,27 +185,36 @@ export default function GuiasPage() {
       </div>
 
       {/* Selected Track Detail */}
-      <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <span className="text-xs font-bold text-[#7C3AED]">{track.tag}</span>
-            <h2 className="text-xl font-extrabold">{track.title}</h2>
-          </div>
-          <HeartHandshake className="w-6 h-6 text-[#0D9488]" aria-hidden="true" />
-        </div>
-        <ol className="list-decimal pl-5 space-y-2 text-sm">
-          {track.steps.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
-        <Link
-          href={track.ctaHref}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#7C3AED] text-white text-xs font-bold min-h-11"
+      <AnimatePresence mode="wait">
+        <motion.section
+          key={track.id}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+          transition={{ duration: 0.18 }}
+          className="surface-card rounded-2xl p-5 sm:p-6 space-y-4"
         >
-          {track.ctaLabel}
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </Link>
-      </section>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <span className="text-xs font-bold text-[#7C3AED]">{track.tag}</span>
+              <h2 className="text-xl font-extrabold">{track.title}</h2>
+            </div>
+            <HeartHandshake className="w-6 h-6 text-[#0D9488]" aria-hidden="true" />
+          </div>
+          <ol className="list-decimal pl-5 space-y-2 text-sm">
+            {track.steps.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ol>
+          <Link
+            href={track.ctaHref}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#7C3AED] text-white text-xs font-bold min-h-11"
+          >
+            {track.ctaLabel}
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </motion.section>
+      </AnimatePresence>
 
       {/* Evidence-based Study Strategies Note */}
       <section className="surface-card rounded-2xl p-5 space-y-3 text-xs">

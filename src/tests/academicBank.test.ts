@@ -10,9 +10,15 @@ import {
   DEVELOPMENT_QUESTIONS,
   AUTHOR_RELATION_QUESTIONS,
   ORAL_QUESTIONS,
+  ALL_OPEN_QUESTIONS,
   ERROR_DETECTION_ITEMS,
   EXAM_TEMPLATES,
 } from '@/content/questions';
+import {
+  GLOSSARY_ENTRIES,
+  MIND_MAP_NODES,
+  MIND_MAP_EDGES,
+} from '@/content/references/glossaryAndMap';
 
 describe('Auditoría Académica del Banco y Contenidos', () => {
   it('cubre los 8 módulos obligatorios (7 bibliográficos + integrador)', () => {
@@ -72,5 +78,84 @@ describe('Auditoría Académica del Banco y Contenidos', () => {
     const falses = TRUE_FALSE_QUESTIONS.length - trues;
     expect(trues).toBeGreaterThanOrEqual(25);
     expect(falses).toBeGreaterThanOrEqual(25);
+  });
+
+  it('valida el glosario expandido (términos únicos, módulos válidos y nota de Edgar Morín)', () => {
+    const moduleIds = new Set(MODULES.map((m) => m.id));
+
+    expect(GLOSSARY_ENTRIES.length).toBeGreaterThanOrEqual(35);
+    const terms = new Set(GLOSSARY_ENTRIES.map((g) => g.term.trim().toLowerCase()));
+    expect(terms.size).toBe(GLOSSARY_ENTRIES.length);
+
+    for (const entry of GLOSSARY_ENTRIES) {
+      expect(moduleIds.has(entry.moduleId)).toBe(true);
+    }
+
+    const morinSpellingNote = GLOSSARY_ENTRIES.find((g) =>
+      g.pdfNote?.includes('Edgar Morín')
+    );
+    expect(morinSpellingNote).toBeDefined();
+  });
+
+  it('valida integridad estructural del mapa mental (nodos, n-m8-ejes y aristas e1..e11)', () => {
+    const moduleIds = new Set(MODULES.map((m) => m.id));
+    const conceptIds = new Set(ALL_CONCEPTS.map((c) => c.id));
+
+    const nodeIds = new Set(MIND_MAP_NODES.map((n) => n.id));
+    expect(nodeIds.size).toBe(MIND_MAP_NODES.length);
+    expect(nodeIds.has('n-m8-ejes')).toBe(true);
+
+    for (const node of MIND_MAP_NODES) {
+      expect(moduleIds.has(node.moduleId)).toBe(true);
+      if (node.conceptId) {
+        expect(conceptIds.has(node.conceptId)).toBe(true);
+      }
+    }
+
+    const edgeIds = new Set(MIND_MAP_EDGES.map((e) => e.id));
+    expect(edgeIds.size).toBe(MIND_MAP_EDGES.length);
+    for (let i = 1; i <= 11; i += 1) {
+      expect(edgeIds.has(`e${i}`)).toBe(true);
+    }
+
+    for (const edge of MIND_MAP_EDGES) {
+      expect(nodeIds.has(edge.from)).toBe(true);
+      expect(nodeIds.has(edge.to)).toBe(true);
+    }
+  });
+
+  it('garantiza unicidad de IDs e integridad referencial de moduleId y conceptId en todos los bancos', () => {
+    const moduleIds = new Set(MODULES.map((m) => m.id));
+    const conceptIds = new Set(ALL_CONCEPTS.map((c) => c.id));
+
+    const assertUniqueIdsAndRefs = (
+      items: ReadonlyArray<{ id: string; moduleId: string; conceptId?: string }>
+    ) => {
+      const ids = new Set(items.map((item) => item.id));
+      expect(ids.size).toBe(items.length);
+      for (const item of items) {
+        expect(moduleIds.has(item.moduleId as (typeof MODULES)[number]['id'])).toBe(true);
+        if (item.conceptId !== undefined) {
+          expect(conceptIds.has(item.conceptId)).toBe(true);
+        }
+      }
+    };
+
+    assertUniqueIdsAndRefs(ALL_MCQ_QUESTIONS);
+    assertUniqueIdsAndRefs(TRUE_FALSE_QUESTIONS);
+    assertUniqueIdsAndRefs(FLASHCARDS);
+    assertUniqueIdsAndRefs(CASE_STUDIES);
+    assertUniqueIdsAndRefs(STORIES);
+    assertUniqueIdsAndRefs(ALL_OPEN_QUESTIONS);
+    assertUniqueIdsAndRefs(ERROR_DETECTION_ITEMS);
+
+    const templateIds = new Set(EXAM_TEMPLATES.map((t) => t.id));
+    expect(templateIds.size).toBe(EXAM_TEMPLATES.length);
+    for (const tpl of EXAM_TEMPLATES) {
+      expect(tpl.moduleIds.length).toBeGreaterThan(0);
+      for (const mId of tpl.moduleIds) {
+        expect(moduleIds.has(mId)).toBe(true);
+      }
+    }
   });
 });
