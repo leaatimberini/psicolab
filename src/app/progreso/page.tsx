@@ -418,7 +418,7 @@ export default function ProgresoPage() {
           en el corpus verificado del apunte de <em>Teorías y Sistemas Psicológicos II</em>.
         </p>
         <p className="font-semibold">
-          Creado por Leandro Emanuel (
+          Creado por Leandro Emanuel Timberini (
           <a
             href="https://instagram.com/leaa.emanuel"
             target="_blank"

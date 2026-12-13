@@ -41,4 +41,4 @@ npm run test:e2e   # Tests End-to-End (Playwright)
 
 ## Créditos
 
-Proyecto ideado y mantenido por **Leandro Emanuel** — Instagram: [@leaa.emanuel](https://instagram.com/leaa.emanuel).
+Proyecto ideado y mantenido por **Leandro Emanuel Timberini** — Instagram: [@leaa.emanuel](https://instagram.com/leaa.emanuel).

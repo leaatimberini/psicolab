@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   },
   description:
     'Plataforma educativa interactiva e independiente para preparar el parcial de Teorías y Sistemas Psicológicos II (Licenciatura en Psicología, UAI).',
-  authors: [{ name: 'Leandro Emanuel (@leaa.emanuel)', url: 'https://instagram.com/leaa.emanuel' }],
-  creator: 'Leandro Emanuel (@leaa.emanuel)',
+  authors: [{ name: 'Leandro Emanuel Timberini (@leaa.emanuel)', url: 'https://instagram.com/leaa.emanuel' }],
+  creator: 'Leandro Emanuel Timberini (@leaa.emanuel)',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: '/icons/icon.svg',
