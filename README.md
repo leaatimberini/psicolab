@@ -38,3 +38,7 @@ npm run test:e2e   # Tests End-to-End (Playwright)
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
 - [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)
 - [docs/TEST_REPORT.md](./docs/TEST_REPORT.md)
+
+## Créditos
+
+Proyecto ideado y mantenido por **Leandro Emanuel** — Instagram: [@leaa.emanuel](https://instagram.com/leaa.emanuel).

@@ -208,7 +208,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <p className="text-[10px] text-[var(--fg-muted)] px-1 leading-snug">
-              Herramienta independiente de estudio. No es plataforma oficial de la UAI.
+              Herramienta independiente de estudio (no oficial UAI). Creado por{' '}
+              <a
+                href="https://instagram.com/leaa.emanuel"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#7C3AED] dark:text-[#2DD4BF] hover:underline"
+              >
+                @leaa.emanuel
+              </a>
+              .
             </p>
           </div>
         </aside>
@@ -312,6 +321,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         >
           {children}
+          <footer className="mt-10 pt-4 border-t border-[var(--border-subtle)] text-center text-xs text-[var(--fg-muted)] no-print">
+            PsicoLab II · Herramienta independiente de apoyo al estudio (no oficial UAI) ·
+            Créditos:{' '}
+            <a
+              href="https://instagram.com/leaa.emanuel"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-[#7C3AED] dark:text-[#2DD4BF] hover:underline"
+            >
+              Instagram @leaa.emanuel
+            </a>
+          </footer>
         </main>
       </div>
 
