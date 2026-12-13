@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PsicoLab II">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14213D" />
+      <stop offset="100%" stop-color="#4C1D95" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <g stroke="#2DD4BF" stroke-width="14" fill="none" stroke-linecap="round">
+    <line x1="156" y1="184" x2="256" y2="132" />
+    <line x1="356" y1="184" x2="256" y2="132" />
+    <line x1="156" y1="184" x2="256" y2="276" />
+    <line x1="356" y1="184" x2="256" y2="276" />
+    <line x1="256" y1="276" x2="256" y2="380" />
+    <line x1="156" y1="328" x2="256" y2="276" />
+    <line x1="356" y1="328" x2="256" y2="276" />
+  </g>
+  <circle cx="256" cy="132" r="28" fill="#F8FAFC" />
+  <circle cx="156" cy="184" r="24" fill="#2DD4BF" />
+  <circle cx="356" cy="184" r="24" fill="#A78BFA" />
+  <circle cx="256" cy="276" r="34" fill="#F59E0B" />
+  <circle cx="156" cy="328" r="20" fill="#F8FAFC" />
+  <circle cx="356" cy="328" r="20" fill="#2DD4BF" />
+  <circle cx="256" cy="380" r="22" fill="#A78BFA" />
+</svg>
